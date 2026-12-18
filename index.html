@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Khalifa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;--edge:rgba(255,255,255,.3);--blue:#5b7be8;--teal:#17e8dc;--logo:#a9bcff}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{background:#0c1536;color:#fff;font-family:Outfit,system-ui,sans-serif;overflow-x:hidden}
+.scene{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+/* Glass ala iPhone */
+.glass{background:rgba(255,255,255,.16);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--edge);border-radius:28px;box-shadow:0 10px 40px rgba(0,0,10,.28),inset 0 1px 0 rgba(255,255,255,.45)}
+
+/* Logo */
+.k{width:110px;height:112px}
+.brand{position:absolute;top:calc(env(safe-area-inset-top,0px) + 16px);left:20px;width:max-content;display:grid;justify-items:center;text-align:center;transform-origin:top left;transform:translate(calc(50vw - 20px - 50%),calc(50vh - 16px - env(safe-area-inset-top,0px) - 50%)) scale(1);transition:transform 1.2s cubic-bezier(.65,0,.25,1);animation:fadeIn 1s ease both;pointer-events:none}
+.brand.docked{transform:translate(0,0) scale(.5)}
+.bn{margin-top:8px;padding-left:.45em;font:700 34px Rajdhani,sans-serif;letter-spacing:.45em;color:var(--logo);text-shadow:0 2px 12px rgba(0,0,30,.4)}
+.bt{font:600 13px Rajdhani,sans-serif;letter-spacing:.12em;color:var(--logo);text-shadow:0 2px 10px rgba(0,0,30,.4)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* Views */
+.view{display:none}
+.view.on{display:grid}
+#loginView{position:fixed;inset:0;place-items:center;padding:24px 16px;overflow:auto}
+.card{width:min(420px,100%);padding:24px;opacity:0;visibility:hidden}
+.card.show{opacity:1;visibility:visible;animation:popIn 1.6s cubic-bezier(.2,.8,.3,1) both}
+.card.hide{opacity:1;visibility:visible;animation:popOut 1.2s ease-in both}
+@keyframes popIn{0%{opacity:0;transform:scale(.6)}55%{opacity:1;transform:scale(1.07)}80%{transform:scale(.97)}100%{opacity:1;transform:scale(1)}}
+@keyframes popOut{0%{opacity:1;transform:scale(1)}30%{opacity:1;transform:scale(1.06)}100%{opacity:0;transform:scale(.6)}}
+
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:18px;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid var(--edge)}
+.seg button{border:0;border-radius:99px;padding:10px;background:none;color:#fff;font:500 16px Outfit,sans-serif;cursor:pointer;transition:background .25s}
+.seg button.on{background:rgba(255,255,255,.3)}
+label{display:block;margin:0 0 6px;font-size:15px;font-weight:500}
+input{width:100%;padding:14px 16px;margin-bottom:14px;border:1px solid var(--edge);border-radius:16px;background:rgba(255,255,255,.14);color:#fff;font:400 17px Outfit,sans-serif}
+input::placeholder{color:rgba(255,255,255,.55)}
+.go{width:100%;padding:14px;border:0;border-radius:16px;background:linear-gradient(135deg,var(--teal),var(--blue));color:#06223a;font:600 18px Outfit,sans-serif;cursor:pointer;transition:transform .1s,opacity .2s}
+.go:active{transform:scale(.98)}.go:disabled{opacity:.6;cursor:wait}
+.err{min-height:1.4em;margin:0 0 10px;font-size:15px;color:#ffd0d6}
+.sw{margin:14px 0 0;text-align:center;font-size:15px}.sw a{color:#fff;font-weight:600;text-decoration:underline}
+[hidden]{display:none!important}
+
+/* Dashboard */
+#dashView{min-height:100%;align-content:start;gap:20px;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 32px;max-width:1000px;margin:0 auto}
+.bar{display:flex;align-items:center;gap:12px;padding:10px 18px}
+.bar .k{width:36px;height:37px}
+.bar .nm{font:700 22px Rajdhani,sans-serif;letter-spacing:.3em;color:var(--logo)}
+.bar .sp{flex:1}
+.who{font-size:15px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40vw}
+.gbtn{padding:9px 18px;border:1px solid var(--edge);border-radius:99px;background:rgba(255,255,255,.18);color:#fff;font:500 15px Outfit,sans-serif;cursor:pointer}
+.panel{padding:clamp(24px,5vw,40px)}
+.panel h1{margin:0 0 6px;font-weight:600;font-size:clamp(34px,6vw,52px);letter-spacing:-.02em}
+.panel p{margin:0;font-size:18px;opacity:.8}
+.rise{opacity:0;transform:translateY(28px);animation:rise 1.1s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<!-- Latar pegunungan (SVG) -->
+<svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0c1536"/><stop offset=".4" stop-color="#2b2f7a"/>
+      <stop offset=".68" stop-color="#b566a8"/><stop offset="1" stop-color="#ff9a6a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="800" cy="560" r="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffd9a8" stop-opacity=".7"/><stop offset="1" stop-color="#ffd9a8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <rect width="1600" height="900" fill="url(#glow)"/>
+  <g fill="#fff" opacity=".7"><circle cx="180" cy="110" r="1.6"/><circle cx="420" cy="70" r="1.2"/><circle cx="660" cy="150" r="1.4"/><circle cx="1010" cy="90" r="1.6"/><circle cx="1290" cy="140" r="1.2"/><circle cx="1480" cy="60" r="1.5"/><circle cx="1180" cy="210" r="1"/><circle cx="310" cy="230" r="1"/></g>
+  <path fill="#7a64a8" d="M0 560L140 470 260 540 420 400 560 520 720 430 880 540 1040 420 1200 530 1360 440 1500 520 1600 480V900H0Z"/>
+  <path fill="#53509a" d="M0 640L180 520 320 610 500 470 650 600 820 500 1000 620 1180 510 1340 610 1480 540 1600 600V900H0Z"/>
+  <path fill="#353c80" d="M0 720L160 620 300 700 480 580 640 690 800 610 980 710 1150 600 1320 700 1460 640 1600 700V900H0Z"/>
+  <path fill="#1c2456" d="M0 800L200 700 360 780 540 680 700 790 880 710 1060 800 1240 700 1400 790 1600 730V900H0Z"/>
+</svg>
+
+<!-- Simbol logo K -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="kg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="275">
+      <stop offset="0" stop-color="#17e8dc"/><stop offset="1" stop-color="#5b7be8"/>
+    </linearGradient>
+    <symbol id="klogo" viewBox="0 0 270 280">
+      <path fill="url(#kg)" d="M12 0H88V50L122 0H236Q246 0 240 9L66 222L12 273Q0 284 0 266V12Q0 0 12 0Z"/>
+      <path fill="url(#kg)" d="M151 122L266 262Q272 272 260 272H118Q102 270 90 258L71 222Z"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- LOGIN -->
+<main class="view on" id="loginView">
+  <div class="brand" id="brand">
+    <svg class="k"><use href="#klogo"/></svg>
+    <div class="bn">KHALIFA</div>
+    <div class="bt">LOVE YOUR PARENTS BEFORE THEY DIE</div>
+  </div>
+
+  <form class="glass card" id="card" novalidate>
+    <div class="seg" role="tablist">
+      <button type="button" id="tabIn" class="on">Masuk</button>
+      <button type="button" id="tabUp">Daftar</button>
+    </div>
+    <div id="nameRow" hidden>
+      <label for="name">Nama</label>
+      <input id="name" autocomplete="name" placeholder="Nama kamu">
+    </div>
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="email" placeholder="nama@email.com">
+    <label for="pass">Password</label>
+    <input id="pass" type="password" autocomplete="current-password" placeholder="Minimal 6 karakter">
+    <p class="err" id="err" role="alert"></p>
+    <button class="go" id="submit" type="submit">Masuk</button>
+    <p class="sw" id="sw">Belum punya akun? <a href="#" id="swLink">Daftar</a></p>
+  </form>
+</main>
+
+<!-- DASHBOARD -->
+<main class="view" id="dashView">
+  <header class="glass bar rise" style="animation-delay:.1s">
+    <svg class="k"><use href="#klogo"/></svg>
+    <span class="nm">KHALIFA</span>
+    <span class="sp"></span>
+    <span class="who" id="who"></span>
+    <button class="gbtn" id="logout">Keluar</button>
+  </header>
+  <section class="glass panel rise" style="animation-delay:.35s">
+    <h1>Dashboard</h1>
+    <p id="hello">Belum ada data.</p>
+  </section>
+</main>
+
+<script>
+/* Animasi intro: berdiri sendiri, tidak bergantung pada Firebase */
+(function(){
+  var brand=document.getElementById("brand"),card=document.getElementById("card");
+  window.K={done:false,mode:"in"};
+  setTimeout(function(){brand.classList.add("docked")},2000);
+  setTimeout(function(){card.classList.add("show");K.done=true},3000);
+  card.addEventListener("submit",function(e){
+    e.preventDefault();
+    if(!window.fbReady)document.getElementById("err").textContent="Firebase gagal dimuat. Pastikan internet aktif dan buka lewat localhost atau hosting, bukan klik dua kali file.";
+  });
+  function el(i){return document.getElementById(i)}
+  function setMode(m){
+    K.mode=m;
+    el("tabIn").classList.toggle("on",m==="in");
+    el("tabUp").classList.toggle("on",m==="up");
+    el("nameRow").hidden=m==="in";
+    el("submit").textContent=m==="in"?"Masuk":"Daftar";
+    el("pass").autocomplete=m==="in"?"current-password":"new-password";
+    el("sw").firstChild.nodeValue=m==="in"?"Belum punya akun? ":"Sudah punya akun? ";
+    el("swLink").textContent=m==="in"?"Daftar":"Masuk";
+    el("err").textContent="";
+  }
+  el("tabIn").onclick=function(){setMode("in")};
+  el("tabUp").onclick=function(){setMode("up")};
+  el("swLink").onclick=function(e){e.preventDefault();setMode(K.mode==="in"?"up":"in")};
+})();
+</script>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,updateProfile,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,setDoc,getDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* =====================================================================
+   ISI KONFIGURASI FIREBASE DI SINI
+   1. console.firebase.google.com → buat project
+   2. Project settings → Your apps → tambah app Web (</>) → salin config
+   3. Build → Authentication → Sign-in method → aktifkan Email/Password
+   4. Build → Firestore Database → Create database
+   5. (Disarankan) Rules Firestore:
+      rules_version = '2'; service cloud.firestore { match /databases/{d}/documents {
+        match /users/{uid} { allow read, write: if request.auth != null && request.auth.uid == uid; } } }
+   ===================================================================== */
+const firebaseConfig = {
+  apiKey: "AIzaSyANlVZ0Oh-5cb2ssiwJ7yduXQIGNu0rxG4",
+  authDomain: "khalifa-7fb4c.firebaseapp.com",
+  projectId: "khalifa-7fb4c",
+  storageBucket: "khalifa-7fb4c.firebasestorage.app",
+  messagingSenderId: "104668727247",
+  appId: "1:104668727247:web:99bcfeed49f0dc6faa34ba"
+};
+/* ===================================================================== */
+
+const $ = s => document.querySelector(s);
+const configured = !firebaseConfig.apiKey.startsWith("ISI_");
+let auth, db;
+if (configured) { const app = initializeApp(firebaseConfig); auth = getAuth(app); db = getFirestore(app); }
+
+const brand = $("#brand"), card = $("#card");
+window.fbReady = true;
+
+function showLogin() {
+  $("#dashView").classList.remove("on");
+  $("#loginView").classList.add("on");
+  if (K.done) {            // setelah logout: tampilkan kotak login lagi
+    brand.classList.add("docked");
+    card.classList.remove("hide");
+    card.classList.add("show");
+  }
+}
+async function showDash(user) {
+  const name = user.displayName || user.email;
+  $("#who").textContent = name;
+  $("#loginView").classList.remove("on");
+  $("#dashView").classList.add("on");
+  try {
+    const s = await getDoc(doc(db, "users", user.uid));
+    if (s.exists() && s.data().name) $("#who").textContent = s.data().name;
+  } catch (e) { console.warn("Firestore:", e.message); }
+}
+
+/* ---------- Submit ke Firebase ---------- */
+const E = {
+  "auth/invalid-credential": "Email atau password salah.",
+  "auth/invalid-email": "Format email tidak valid.",
+  "auth/email-already-in-use": "Email sudah terdaftar.",
+  "auth/weak-password": "Password minimal 6 karakter.",
+  "auth/too-many-requests": "Terlalu banyak percobaan, coba lagi nanti.",
+  "auth/network-request-failed": "Koneksi internet bermasalah."
+};
+card.addEventListener("submit", async e => {
+  e.preventDefault();
+  const err = $("#err"), btn = $("#submit");
+  const email = $("#email").value.trim(), pass = $("#pass").value, name = $("#name").value.trim();
+  if (!configured) { err.textContent = "Firebase belum dikonfigurasi. Isi firebaseConfig di dalam file."; return; }
+  if (!email || !pass || (K.mode === "up" && !name)) { err.textContent = "Lengkapi semua kolom."; return; }
+  err.textContent = ""; btn.disabled = true;
+  try {
+    if (K.mode === "in") {
+      await signInWithEmailAndPassword(auth, email, pass);
+    } else {
+      const cred = await createUserWithEmailAndPassword(auth, email, pass);
+      await updateProfile(cred.user, { displayName: name });
+      try { await setDoc(doc(db, "users", cred.user.uid), { name, email, createdAt: serverTimestamp() }); }
+      catch (x) { console.warn("Firestore:", x.message); }
+    }
+  } catch (x) {
+    err.textContent = E[x.code] || "Terjadi kesalahan: " + x.code;
+  } finally { btn.disabled = false; }
+});
+
+$("#logout").onclick = () => signOut(auth);
+
+/* ---------- Status login ---------- */
+if (configured) {
+  onAuthStateChanged(auth, async user => {
+    if (user) {
+      if (card.classList.contains("show")) {            // animasi kotak login menghilang
+        card.classList.remove("show"); card.classList.add("hide");
+        await new Promise(r => setTimeout(r, 1200));
+      }
+      showDash(user);
+    } else {
+      $("#pass").value = ""; $("#err").textContent = "";
+      showLogin();
+    }
+  });
+}
+</script>
+</body>
+</html>
